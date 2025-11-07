@@ -1,0 +1,205 @@
+swagger: "2.0"
+info:
+  title: API мобильного приложения
+  description: API для получения информации в МП из CRM
+  version: "0.2"
+paths:
+  /GetDebtList:
+    post:
+      summary: Получение списка должников по табельному номеру
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          schema:
+            type: object
+            properties:
+              TabNumber:
+                type: string
+                description: Табельный номер сотрудника
+                example: 11111
+      responses:
+        200:
+          description: Массив должников
+          schema:
+            $ref: "#/definitions/DebtResult"
+  /SetRecord:
+    post:
+      summary: Передача записи разговора в CRM
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          schema:
+            type: object
+            properties:
+              TabNumber:
+                type: string
+                description: Табельный номер сотрудника
+                example: "1111"
+              ClientId: 
+                type: string
+                description: Идентификатор клиента
+                example: "qqqq-wwww-1111-eeee"
+              Record:
+                type: string
+                format: base64
+                example: ""
+              ContractNumber: 
+                type: string
+                description: Номер договора
+                example: "123456789"
+              Geoposition:
+                type: string
+                description: Координаты геопозиции
+                example: "55.558773 37.667103"
+              Address: 
+                type: string
+                description: Адрес разговора
+                example: "142718, Московская обл, Ленинский р-н, с Булатниково, ул Центральная, д 103"
+      responses:
+        200:
+          description: Результат сохранения файла
+          schema:
+            $ref: "#/definitions/Error"
+definitions:
+  DebtResult:
+    type: object
+    properties:
+      DebtArray:
+        type: array
+        items:
+          $ref: "#/definitions/Debt"
+      ErrorCode:
+        type: integer
+        description: Возникшая ошибка
+        example: 500
+      ErrorDescription:
+        type: string
+        description: Описание возникшей ошибки
+        example: "Internal Server Error"
+  Debt: 
+    type: object
+    properties:
+      ClientId:
+        type: string
+        description: Идентификатор задолженности
+        example: "3697903"
+      ClientName:
+        type: string
+        description: ФИО клиента
+        example: "Иванов Петр Петрович"
+      PhoneNumber:
+        type: string
+        description: Номер телефона клиента
+        example: "+79890000000"
+      BirthDate:
+        type: string
+        format: date
+        description: Дата рождения клиента
+        example: "1990-01-01"
+      Foto:
+        type: string
+        format: base64
+        description: Фото клиента
+        example: ""
+      AddressList:
+        type: array
+        description: Массив адресов
+        items:
+          $ref: "#/definitions/AddressInfo"
+      ContractList:
+        type: array
+        items:
+          $ref: "#/definitions/ContractInfo"
+  ContractInfo:
+    type: object
+    properties:
+      ContractNumber:
+        type: string
+        description: Номер кредитного договора
+        example: "110000030201к"
+      ArreaTerm:
+        type: integer
+        description: Количество дней просрочки
+        example: "365"
+      ArreaSum:
+        type: integer
+        description: Cумма задолженности на текущий момент
+        example: 12012.36
+      NextPayment:
+        type: integer
+        description: Следующий платеж по графику
+        example: 12000.0
+      NextPaymentDate:
+        type: string
+        format: date
+        description: Дата следующего платежа по графику
+        example: "2024-01-08"
+      CancelContractDate:
+        type: string
+        format: date
+        description: Дата отправки требования по расторжению договора
+        example: "2023-01-01"
+      CoborrowerList:
+        type: array
+        items:
+          $ref: "#/definitions/CoborrowerInfo"
+  AddressInfo:
+    type: object
+    properties:
+      Type:
+        type: string
+        description: Тип адреса
+        example: "Адрес регистрации"
+      Address:
+        type: string
+        description: Адрес
+        example: "г. Краснодар, ул. Северная, 500"
+  CoborrowerInfo:
+    type: object
+    properties:
+      Type:
+        type: string
+        description: Тип участника сделки
+        example: "Созаемщик"
+      ClientName:
+        type: string
+        description: ФИО клиента
+        example: "Иванов Петр Петрович"
+      PhoneNumber:
+        type: string
+        description: Номер телефона клиента
+        example: "+79890000000"
+      BirthDate:
+        type: string
+        format: date
+        description: Дата рождения клиента
+        example: "1990-01-01"
+      Foto:
+        type: string
+        format: base64
+        description: Фото клиента
+        example: ""
+      AddressList:
+        type: array
+        description: Массив адресов
+        items:
+          $ref: "#/definitions/AddressInfo"
+  Error:
+    type: object
+    properties:
+      ErrorCode:
+        type: integer
+        description: Возникшая ошибка
+        example: 500
+      ErrorDescription:
+        type: string
+        description: Описание возникшей ошибки
+        example: "Internal Server Error"
